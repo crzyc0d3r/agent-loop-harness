@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="715" height="850" viewBox="0 0 715 850" role="img" aria-labelledby="title description">
+  <title id="title">Stop conditions for an agent loop · Architecture and data flow</title>
+  <desc id="description">Task → Agent loop. Agent loop → Model scripted stand-in (context). Model scripted stand-in → Tools idempotent, actionable errors (tool call). Tools idempotent, actionable errors → Context hygiene offload large outputs, compact history (result). Context hygiene offload large outputs, compact history → Agent loop. Model scripted stand-in → Completion check tests actually pass? (no tool call: claims done). Completion check tests actually pass? → Stop: verified (pass). Completion check tests actually pass? → Agent loop (fail). Brakes max iters / budget / timeout / no-progress → Agent loop (watch every turn). Brakes max iters / budget / timeout / no-progress → Stop: brake fired.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-clock" class="glyph"><circle cx="24" cy="24" r="20"/><path d="M24 11v14l9 6"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-split" class="glyph"><path d="M5 24h9q9 0 11-8t11-7h7l-6-6m6 6-6 6M14 24q9 0 11 8t11 7h7l-6-6m6 6-6 6"/></g>
+    <g id="i-stop" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m17 17 14 14m0-14L17 31"/></g>
+  </defs>
+  <rect x="1" y="1" width="713" height="848" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M283.72,83.99 C284.6,108.33 285.8,141.61 286.79,168.66" class="edge-bg"/><path d="M283.72,83.99 C284.6,108.33 285.8,141.61 286.79,168.66" class="edge"/><polygon class="arrow" points="290.38,168.2 287.15,178.62 283.17,168.46"/></g>
+    <g class="gray"><path d="M288.5,251.41 C288.5,271.61 288.5,297.77 288.5,320.56" class="edge-bg"/><path d="M288.5,251.41 C288.5,271.61 288.5,297.77 288.5,320.56" class="edge"/><polygon class="arrow" points="292.11,320.36 288.5,330.66 284.9,320.36"/></g>
+    <g class="gray"><path d="M251.79,411.28 C246.76,418.33 242.35,426.02 239.5,434 231.86,455.44 232.6,479.98 236.35,501.96" class="edge-bg"/><path d="M251.79,411.28 C246.76,418.33 242.35,426.02 239.5,434 231.86,455.44 232.6,479.98 236.35,501.96" class="edge"/><polygon class="arrow" points="239.82,500.94 238.33,511.75 232.76,502.37"/></g>
+    <g class="gray"><path d="M222.22,615.48 C207.18,637.6 189.28,663.95 173.43,687.27" class="edge-bg"/><path d="M222.22,615.48 C207.18,637.6 189.28,663.95 173.43,687.27" class="edge"/><polygon class="arrow" points="176.58,689.05 167.81,695.54 170.62,684.99"/></g>
+    <g class="gray"><path d="M118.3,698.58 C106.57,651.63 93.37,578.78 103.5,516 117.01,432.33 117.82,406.38 163.5,335 181.56,306.77 207.96,280.72 231.84,260.39" class="edge-bg"/><path d="M118.3,698.58 C106.57,651.63 93.37,578.78 103.5,516 117.01,432.33 117.82,406.38 163.5,335 181.56,306.77 207.96,280.72 231.84,260.39" class="edge"/><polygon class="arrow" points="229.34,257.78 239.57,253.98 233.95,263.33"/></g>
+    <g class="red"><path d="M318.09,411.39 C323.45,418.73 328.82,426.48 333.5,434 349.05,458.97 341.78,473.16 363.5,493 369.45,498.43 396.22,509.88 427.32,522.06" class="edge-bg"/><path d="M318.09,411.39 C323.45,418.73 328.82,426.48 333.5,434 349.05,458.97 341.78,473.16 363.5,493 369.45,498.43 396.22,509.88 427.32,522.06" class="edge"/><polygon class="arrow" points="428.41,518.62 436.71,525.7 425.8,525.34"/></g>
+    <g class="green"><path d="M542.5,603.56 C542.5,631.47 542.5,669.95 542.5,700.09" class="edge-bg"/><path d="M542.5,603.56 C542.5,631.47 542.5,669.95 542.5,700.09" class="edge"/><polygon class="arrow" points="546.11,699.91 542.5,710.21 538.9,699.91"/></g>
+    <g class="red"><path d="M548.34,527.25 C550.94,500.28 551.04,463.52 538.5,434 505.14,355.47 426.14,295.27 365.81,258.62" class="edge-bg"/><path d="M548.34,527.25 C550.94,500.28 551.04,463.52 538.5,434 505.14,355.47 426.14,295.27 365.81,258.62" class="edge"/><polygon class="arrow" points="364.02,261.75 357,253.39 367.7,255.55"/></g>
+    <g class="violet"><path d="M385.55,99.34 C373.84,106.1 362.61,113.64 352.5,122 336.34,135.36 322.57,153.82 311.99,170.84" class="edge-bg"/><path d="M385.55,99.34 C373.84,106.1 362.61,113.64 352.5,122 336.34,135.36 322.57,153.82 311.99,170.84" class="edge dash"/><polygon class="arrow" points="315.22,172.48 306.87,179.5 309.01,168.8"/></g>
+    <g class="gray"><path d="M517.5,99.26 C517.5,121.13 517.5,146.84 517.5,168.56" class="edge-bg"/><path d="M517.5,99.26 C517.5,121.13 517.5,146.84 517.5,168.56" class="edge"/><polygon class="arrow" points="521.11,168.28 517.5,178.58 513.9,168.28"/></g>
+    <g class="ink"><rect class="node" x="209.5" y="15.5" width="146" height="68" rx="14"/><circle class="well" cx="240.5" cy="49.5" r="20"/><use xlink:href="#i-doc" transform="translate(227.3,36.3) scale(.55)"/><text x="303.5" y="55.5" class="main">Task</text></g>
+    <g class="amber"><rect class="node" x="201.5" y="183" width="174" height="68" rx="14"/><circle class="well" cx="232.5" cy="217" r="20"/><use xlink:href="#i-split" transform="translate(219.3,203.8) scale(.55)"/><text x="309.5" y="223" class="main">Agent loop</text></g>
+    <g class="violet"><rect class="node" x="177" y="335" width="223" height="76" rx="14"/><circle class="well" cx="208" cy="373" r="20"/><use xlink:href="#i-chip" transform="translate(194.8,359.8) scale(.55)"/><text x="309.5" y="367.5" class="main">Model</text><text x="309.5" y="390.5" class="sub">scripted stand-in</text></g>
+    <g class="green"><rect class="node" x="116.5" y="516" width="278" height="99" rx="14"/><circle class="well" cx="147.5" cy="565.5" r="20"/><use xlink:href="#i-bars" transform="translate(134.3,552.3) scale(.55)"/><text x="276.5" y="548.5" class="main">Tools</text><text x="276.5" y="571.5" class="sub">idempotent, actionable</text><text x="276.5" y="594.5" class="sub">errors</text></g>
+    <g class="green"><rect class="node" x="0" y="699" width="265" height="99" rx="14"/><circle class="well" cx="31" cy="748.5" r="20"/><use xlink:href="#i-check" transform="translate(17.8,735.3) scale(.55)"/><text x="153.5" y="731.5" class="main">Context hygiene</text><text x="153.5" y="754.5" class="sub">offload large outputs,</text><text x="153.5" y="777.5" class="sub">compact history</text></g>
+    <g class="amber"><rect class="node" x="422.5" y="527.5" width="240" height="76" rx="14"/><circle class="well" cx="453.5" cy="565.5" r="20"/><use xlink:href="#i-split" transform="translate(440.3,552.3) scale(.55)"/><text x="563.5" y="560" class="main">Completion check</text><text x="563.5" y="583" class="sub">tests actually pass?</text></g>
+    <g class="red"><rect class="node" x="446.5" y="714.5" width="192" height="68" rx="14"/><circle class="well" cx="477.5" cy="748.5" r="20"/><use xlink:href="#i-stop" transform="translate(464.3,735.3) scale(.55)"/><text x="563.5" y="754.5" class="main">Stop: verified</text></g>
+    <g class="ink"><rect class="node" x="383" y="0" width="269" height="99" rx="14"/><circle class="well" cx="414" cy="49.5" r="20"/><use xlink:href="#i-clock" transform="translate(400.8,36.3) scale(.55)"/><text x="538.5" y="32.5" class="main">Brakes</text><text x="538.5" y="55.5" class="sub">max iters / budget /</text><text x="538.5" y="78.5" class="sub">timeout / no-progress</text></g>
+    <g class="red"><rect class="node" x="407" y="183" width="221" height="68" rx="14"/><circle class="well" cx="438" cy="217" r="20"/><use xlink:href="#i-stop" transform="translate(424.8,203.8) scale(.55)"/><text x="538.5" y="223" class="main">Stop: brake fired</text></g>
+    <g class="gray"><rect class="pill" x="292.5" y="278" width="80" height="30" rx="10"/><text x="332.5" y="298.6" class="badge">context</text></g>
+    <g class="gray"><rect class="pill" x="243.5" y="448.5" width="84" height="30" rx="10"/><text x="285.5" y="469.1" class="badge">tool call</text></g>
+    <g class="gray"><rect class="pill" x="209.02" y="642" width="66" height="30" rx="10"/><text x="242.02" y="662.6" class="badge">result</text></g>
+    <g class="red"><rect class="pill" x="367.5" y="438" width="165" height="51" rx="10"/><text x="450" y="458.6" class="badge">no tool call: claims</text><text x="450" y="479.6" class="badge">done</text></g>
+    <g class="green"><rect class="pill" x="546.5" y="642" width="56" height="30" rx="10"/><text x="574.5" y="662.6" class="badge">pass</text></g>
+    <g class="red"><rect class="pill" x="529.31" y="358" width="46" height="30" rx="10"/><text x="552.31" y="378.6" class="badge">fail</text></g>
+    <g class="violet"><rect class="pill" x="356.5" y="126" width="151" height="30" rx="10"/><text x="432" y="146.6" class="badge">watch every turn</text></g>
+  </g>
+</svg>

@@ -1,7 +1,8 @@
-# agent-loop-harness
+# Stop conditions for an agent loop
 
-A dependency-free Python demo of **loop engineering**: the guards you wrap around
-the universal agent while-loop so it stops for the right reasons.
+A Python agent loop checks whether the work is complete, decides when to
+retry and enforces limits the model cannot change. The examples use only
+the standard library.
 
 ## What it does and why
 
@@ -47,19 +48,7 @@ Related reading: [Anthropic — Building effective agents](https://www.anthropic
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    U[Task] --> L{Agent loop}
-    L -->|context| M[Model<br/>scripted stand-in]
-    M -->|tool call| T[Tools<br/>idempotent, actionable errors]
-    T -->|result| H[Context hygiene<br/>offload large outputs,<br/>compact history]
-    H --> L
-    M -->|no tool call: claims done| V[Completion check<br/>tests actually pass?]
-    V -->|pass| DONE[Stop: verified]
-    V -->|fail| L
-    B[Brakes<br/>max iters / budget /<br/>timeout / no-progress] -.watch every turn.-> L
-    B --> STOP[Stop: brake fired]
-```
+![Stop conditions for an agent loop · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
